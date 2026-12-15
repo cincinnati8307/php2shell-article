@@ -15,5 +15,5 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 ## Publish with GitHub Pages
 
-Settings → Pages → Deploy from branch → `main` / root.
-(Pages on a private repository requires a paid GitHub plan; otherwise make the repo public first.)
+Served by GitHub Pages from `main` / root.
+Live at https://cincinnati8307.github.io/php2shell-article/
