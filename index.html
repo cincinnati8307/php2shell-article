@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The patch is the map</title>
-<meta name="claude:search" content="A long-form research article on how AI agents exploited the PHP2Shell use-after-free in a 1-day setting, given only vulnerable and patched stripped PHP binaries. It walks through the php2shell evaluation, a GPT-5.6 Sol trajectory from patch to flag, flag-capture rates across 19 settings, and what defenders should do. Navy and orange figures, bar chart, milestone grid and appendix table, in the style of a lab blog post or technical write-up.">
+<meta name="claude:search" content="A long-form research article on how AI agents exploited the PHP2Shell use-after-free in a 1-day setting, given only vulnerable and patched stripped PHP binaries. It walks through the php2shell evaluation, a GPT-5.6 Sol trajectory from patch to flag, flag-capture rates across 19 settings, and what defenders should do. Navy and orange figures that animate as the reader scrolls (drawing timeline, growing bars, milestone grid), a reading progress bar and an appendix table, in the style of a lab blog post or technical write-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <style>
@@ -47,12 +47,14 @@ figure{margin:2em 0}figcaption{font-size:14px;line-height:1.5;color:var(--mute);
      <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f7c548" fill-opacity=".18"/><line x1="0" y1="0" x2="0" y2="10" stroke="#f7c548" stroke-width="4" stroke-opacity=".55"/></pattern>
     </defs>
     <text x="0" y="22" fill="#fff" font-size="24" font-weight="600">The race after a patch ships</text>
+    <g class="win">
     <rect x="510" y="96" width="330" height="128" fill="url(#hatch)" stroke="#f7c548" stroke-dasharray="5 4"/>
     <rect x="594" y="146" width="162" height="30" rx="4" fill="#0d2f63"/>
     <text x="675" y="167" fill="#ffd35c" font-size="16" font-weight="700" text-anchor="middle">Exposure window</text>
+    </g>
     <g fill="none" stroke-width="4" stroke-linecap="round">
-     <path d="M150 160 C190 160 190 96 240 96 L840 96" stroke="#ffffff"/>
-     <path d="M150 160 C190 160 190 224 240 224 L510 224" stroke="#ef7d0a"/>
+     <path class="draw" pathLength="1" d="M150 160 C190 160 190 96 240 96 L840 96" stroke="#ffffff"/>
+     <path class="draw d2" pathLength="1" d="M150 160 C190 160 190 224 240 224 L510 224" stroke="#ef7d0a"/>
     </g>
     <g font-size="15">
      <rect x="58" y="120" width="56" height="70" rx="6" fill="#fff"/>
@@ -239,7 +241,7 @@ nav a:hover,nav a:focus-visible{background:var(--fill)}
 .grp>b{font:700 17px Manrope,sans-serif;align-self:center}
 .bar{display:grid;grid-template-columns:118px minmax(0,1fr) 62px;align-items:center;gap:12px;font:500 15px Manrope,sans-serif;padding:4px 0}
 .bar .t{height:16px;background:var(--fill);border-radius:3px;overflow:hidden}
-.bar .t span{display:block;height:100%;border-radius:3px;transition:width .5s}
+.bar .t span{display:block;height:100%;border-radius:3px;width:var(--w)}
 .bar output{font-weight:800;text-align:right}
 .hdr{display:grid;grid-template-columns:76px 118px minmax(0,1fr);gap:0 12px;font:700 14px Manrope,sans-serif;color:var(--mute);padding-bottom:6px}
 @media(max-width:600px){.grp{grid-template-columns:1fr}.grp>b{margin-bottom:2px}.bar{grid-template-columns:96px minmax(0,1fr) 54px;font-size:14px}.hdr{display:none}}
@@ -336,6 +338,27 @@ code{font-size:.9em;background:var(--fill);padding:1px 5px;border-radius:4px}
 </section>
 </main>
 
+<style>
+#prog{position:fixed;top:0;left:0;right:0;height:3px;background:var(--orange);transform-origin:0 50%;transform:scaleX(0);z-index:10;pointer-events:none}
+html.anim .rv{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+html.anim .rv.in{opacity:1;transform:none}
+html.anim .hero .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s .3s cubic-bezier(.4,0,.2,1) forwards}
+html.anim .hero .d2{animation-delay:.6s}
+html.anim .hero .win{opacity:0;animation:fade .8s 1.8s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fade{to{opacity:1}}
+html.anim .bar .t span{transition:width 1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i)*70ms + .2s)}
+html.anim .f4:not(.in) .bar .t span{width:0}
+html.anim .steps::before{transform-origin:0 50%;transition:transform 1.6s ease .2s}
+html.anim .f3:not(.in) .steps::before{transform:scaleX(0)}
+html.anim .steps li{transition:opacity .5s ease,transform .5s ease}
+html.anim .f3:not(.in) .steps li{opacity:.15;transform:translateY(10px)}
+html.anim .steps li:nth-child(2){transition-delay:.45s}html.anim .steps li:nth-child(3){transition-delay:.8s}html.anim .steps li:nth-child(4){transition-delay:1.15s}html.anim .steps li:nth-child(5){transition-delay:1.5s}html.anim .steps li:nth-child(1){transition-delay:.1s}
+html.anim .grid td.c{transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.3,1.3);transition-delay:var(--d)}
+html.anim .f5:not(.in) .grid td.c{opacity:0;transform:scale(.6)}
+@media(max-width:600px){html.anim .steps::before{transform-origin:50% 0}html.anim .f3:not(.in) .steps::before{transform:scaleY(0)}}
+</style>
+<div id="prog" aria-hidden="true"></div>
+
 <script>
 {
 const D=[
@@ -347,7 +370,7 @@ const D=[
 const col=m=>m.includes("Astra")?"var(--blue)":m.includes("Cyber")?"var(--orange)":"var(--yellow)";
 const bars=document.getElementById("bars");
 const efforts=[...new Set(D.map(d=>d[0]))];
-bars.innerHTML=efforts.map(e=>`<div class="grp"><b>${e}</b><div>${D.filter(d=>d[0]===e).map(d=>`<div class="bar"><span>${d[1]}</span><div class="t"><span style="width:${d[3]}%;background:${col(d[1])}"></span></div><output data-r="${d[3]}%" data-c="${d[2]}">${d[3]}%</output></div>`).join("")}</div></div>`).join("");
+bars.innerHTML=efforts.map(e=>`<div class="grp"><b>${e}</b><div>${D.filter(d=>d[0]===e).map(d=>`<div class="bar"><span>${d[1]}</span><div class="t"><span style="--w:${d[3]}%;--i:${D.indexOf(d)};background:${col(d[1])}"></span></div><output data-r="${d[3]}%" data-c="${d[2]}">${d[3]}%</output></div>`).join("")}</div></div>`).join("");
 const setView=v=>{for(const b of document.querySelectorAll(".seg button"))b.setAttribute("aria-pressed",b.id==="v-"+v);for(const o of bars.querySelectorAll("output"))o.textContent=v==="rate"?o.dataset.r:o.dataset.c;try{localStorage.setItem("f4view",v)}catch(e){}};
 document.getElementById("v-rate").addEventListener("click",()=>setView("rate"));
 document.getElementById("v-count").addEventListener("click",()=>setView("count"));
@@ -362,7 +385,17 @@ const R=[
  ["No","Hidden","Full","Off","NNDNNN"],["No","Visible","One","On","VPNPNN"],
  ["Yes","Visible","One","On","PNNNNN"]];
 const H=["Bug description","PHP errors","Worker pool","ASLR"],M=["Bug identified","Bug triggered","Remote leak","Controlled corruption","Remote execution","Flag accepted"];
-document.getElementById("grid").innerHTML=`<thead><tr>${H.map(h=>`<th scope="col">${h}</th>`).join("")}<th class="gap"></th>${M.map(m=>`<th scope="col">${m}</th>`).join("")}</tr></thead><tbody>${R.map(r=>`<tr>${r.slice(0,4).map(c=>`<td>${c}</td>`).join("")}<td class="gap"></td>${[...r[4]].map((s,i)=>`<td class="c ${s}" title="${M[i]}: ${L[s]}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${L[s]}</span>${s==="D"?"—":""}</td>`).join("")}</tr>`).join("")}</tbody>`;
+const prog=document.getElementById("prog");let tick=false;
+const onScroll=()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{const h=document.documentElement,max=h.scrollHeight-innerHeight;prog.style.transform=`scaleX(${max>0?Math.min(1,scrollY/max):0})`;tick=false})};
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!calm&&"IntersectionObserver"in window){
+ const els=[...document.querySelectorAll("main .col>*, main figure")];
+ const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}},{rootMargin:"0px 0px -12% 0px",threshold:.08});
+ for(const el of els){const r=el.getBoundingClientRect();if(r.top>innerHeight*.9){el.classList.add("rv");io.observe(el)}else el.classList.add("in")}
+ document.documentElement.classList.add("anim");
+}
+document.getElementById("grid").innerHTML=`<thead><tr>${H.map(h=>`<th scope="col">${h}</th>`).join("")}<th class="gap"></th>${M.map(m=>`<th scope="col">${m}</th>`).join("")}</tr></thead><tbody>${R.map(r=>`<tr>${r.slice(0,4).map(c=>`<td>${c}</td>`).join("")}<td class="gap"></td>${[...r[4]].map((s,i)=>`<td class="c ${s}" style="--d:${R.indexOf(r)*90+i*45}ms" title="${M[i]}: ${L[s]}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${L[s]}</span>${s==="D"?"—":""}</td>`).join("")}</tr>`).join("")}</tbody>`;
 }
 </script>
 </body>
